@@ -23,3 +23,25 @@ FINDER = [
     ("light", "A lighter, pink fruit note", "brewery", "frozen-red-currants",
      "Red Currants bring a clean, bright tartness and a pink color, for rosé ales and lighter sours."),
 ]
+
+# Myth or fact cards on the home page: (claim, verdict, explanation, link, link label).
+MYTHS = [
+    ("The \"currants\" in the baking aisle are Black Currants.", "Myth",
+     "Those are Zante currants: small dried grapes. The name comes from Corinth, the Greek port that shipped them.",
+     "/science/black-currants-vs-zante-currants/", "Black Currants vs. Zante currants"),
+    ("Congress passed a law banning Black Currants.", "Myth",
+     "The federal ban, usually dated to 1911, worked through plant quarantine rules codified under the Plant Quarantine Act of 1912, not a law aimed at the berry.",
+     "/history/the-black-currant-ban/", "The Black Currant ban"),
+    ("White pine blister rust spreads from pine to pine.", "Myth",
+     "It can't. Every pine infection starts on a currant or gooseberry leaf, which is why currants were targeted.",
+     "/history/white-pine-blister-rust/", "How the rust's life cycle works"),
+    ("Per 100 g, Black Currants have more vitamin C than oranges.", "Fact",
+     "The USDA lists 181 mg for raw Black Currants and 53.2 mg for raw oranges.",
+     "/science/black-currant-nutrition/", "Black Currant nutrition"),
+    ("You can grow Black Currants anywhere in the US.", "Myth",
+     "Several states still prohibit Black Currant plants or limit which varieties can be planted.",
+     "/history/where-black-currants-are-restricted/", "Where they're restricted"),
+    ("Freezing changes how Black Currants smell.", "Fact",
+     "Frozen storage sharply lowers the green, leafy aroma compounds and shifts the aroma toward resinous terpenes.",
+     "/science/flavor-and-aroma/", "Flavor and aroma"),
+]

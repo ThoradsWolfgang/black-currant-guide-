@@ -124,7 +124,9 @@ ARTICLES = [
         "body": """
 <p>These rules are about plants: growing them, selling them and moving them across state lines. They exist to protect five-needle pines from <a href="/history/white-pine-blister-rust/">white pine blister rust</a>. Rules change, and some vary town by town or county by county, so treat this page as a starting point and confirm with your state's department of agriculture before you plant.</p>
 
-<h2>States with the strictest rules on Black Currant plants</h2>
+[[state_map]]
+
+<h2>The strictest rules, state by state</h2>
 <div class="table-scroll"><table class="spec">
 <thead><tr><th>State</th><th>What the state's own rules say</th></tr></thead>
 <tbody>

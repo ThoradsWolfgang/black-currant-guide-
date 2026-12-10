@@ -26,6 +26,7 @@ USES = [
 
 <h2>How much fruit</h2>
 <p>Published brewing guides give wide ranges because fruits differ so much in intensity. The Homebrewers Association's chart, from <i>Zymurgy</i>, lists 0.25–2 pounds per gallon for strong fruits such as raspberries, and <i>Brew Your Own</i> suggests starting around half a pound per gallon for strongly flavored fruit. Black Currant belongs at the intense end, so start low and adjust. For concentrate, run bench trials: dose measured amounts into samples of the finished beer, taste, then scale to the batch.</p>
+[[calculator]]
 
 <h2>When to add it</h2>
 <p>Adding fruit after primary fermentation, once the beer has finished, keeps the most fruit aroma. Earlier additions ferment more of the fruit sugar and give a drier, more integrated result. In mixed-fermentation and barrel programs, many brewers add fruit after the base beer has matured. Plan headspace for whole fruit and for the refermentation it triggers.</p>

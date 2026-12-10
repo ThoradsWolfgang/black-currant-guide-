@@ -9,7 +9,7 @@
       <p class="tagline">{{ p.tagline }}</p>
       <p class="badge"><span class="badge-ico">{{ p.icon_svg|safe }}</span>CurrantC™ product: <b>{{ p.name }}</b></p>
     </div>
-    <div class="hero-photo">{{ p.photo_hero|safe }}</div>
+    <div class="hero-photo" style="view-transition-name: hero-{{ p.slug }}">{{ p.photo_hero|safe }}</div>
   </div>
 </header>
 <div class="wrap">

@@ -1,15 +1,16 @@
 {# Shell for section indexes, articles (history, science, uses), about, wholesale, privacy and 404 #}
 {% extends "base.html" %}
-{% from "macros.html" import request_form, faq_list, source_list, ingredient_rows %}
+{% from "macros.html" import request_form, faq_list, source_list, ingredient_rows, toc_list %}
 {% block main %}
 {% if hero_photo %}
 <header class="photo-hero">
-  <div class="ph-img">{{ hero_photo|safe }}</div>
+  <div class="ph-img"{% if vt_name %} style="view-transition-name: {{ vt_name }}"{% endif %}>{{ hero_photo|safe }}</div>
   <div class="wrap">
     {% if crumbs %}<nav class="crumbs" aria-label="Breadcrumb"><ol>{% for name, href in crumbs %}{% if href %}<li><a href="{{ href }}">{{ name }}</a></li>{% else %}<li aria-current="page">{{ name }}</li>{% endif %}{% endfor %}</ol></nav>{% endif %}
     <div class="ph-copy">
       <h1>{{ heading }}</h1>
       {% if tagline %}<p class="tagline">{{ tagline|safe }}</p>{% endif %}
+      {% if read_minutes %}<p class="meta-line">{{ read_minutes }}-minute read{% if sources %}, with {{ sources|length }} sources{% endif %}. Reviewed {{ reviewed }}.</p>{% endif %}
     </div>
   </div>
 </header>
@@ -28,12 +29,12 @@
   {% if index_intro %}<p class="index-intro">{{ index_intro }}</p>{% endif %}
   {% if index_style == 'grid' %}
   <ul class="use-grid index">
-    {% for u in items %}<li><a href="{{ u.href }}"><span class="ug-img">{{ u.photo_card|safe }}</span><span class="ug-body"><span class="ug-t">{{ u.name }}</span><span class="ug-d">{{ u.short or (u.lede|striptags) }}</span></span></a></li>
+    {% for u in items %}<li><a href="{{ u.href }}"><span class="ug-img" style="view-transition-name: hero-{{ u.slug }}">{{ u.photo_card|safe }}</span><span class="ug-body"><span class="ug-t">{{ u.name }}</span><span class="ug-d">{{ u.short or (u.lede|striptags) }}</span></span></a></li>
     {% endfor %}
   </ul>
   {% elif index_style == 'ingredients' %}
   <ul class="ing-index">
-    {% for p in items %}<li><a href="{{ p.href }}"><span class="ii-img">{{ p.photo_card|safe }}</span><span class="ii-body"><span class="ii-t">{{ p.h1 }}</span><span class="ii-d">{{ p.tagline }}</span><span class="ii-f">{% for k, v in p.facts[:2] %}{{ v }}{% if not loop.last %}. {% endif %}{% endfor %}.</span></span></a></li>
+    {% for p in items %}<li><a href="{{ p.href }}"><span class="ii-img" style="view-transition-name: hero-{{ p.slug }}">{{ p.photo_card|safe }}</span><span class="ii-body"><span class="ii-t">{{ p.h1 }}</span><span class="ii-d">{{ p.tagline }}</span><span class="ii-f">{% for k, v in p.facts[:2] %}{{ v }}{% if not loop.last %}. {% endif %}{% endfor %}.</span></span></a></li>
     {% endfor %}
   </ul>
   <p class="index-intro">Not sure which format fits? <a href="/wholesale/">Tell us what you're making</a> and CurrantC™ will suggest one.</p>
@@ -46,17 +47,18 @@
   {% if index_timeline %}
   <section class="index-tl" aria-labelledby="itl-h">
     <h2 id="itl-h">Timeline</h2>
-    <ol class="tl on-light">{% for year, text in index_timeline %}<li><b>{{ year }}</b><span>{{ text }}</span></li>{% endfor %}</ol>
+    <ol class="tl">{% for year, text in index_timeline %}<li><b>{{ year }}</b><span>{{ text }}</span></li>{% endfor %}</ol>
   </section>
   {% endif %}
 
 {% else %}
   <div class="layout{% if kind not in ('article', 'use') %} single{% endif %}">
     <article class="prose">
+      {% if toc %}<details class="toc-mobile"><summary>On this page</summary><nav class="toc" aria-label="On this page">{{ toc_list(toc) }}</nav></details>{% endif %}
       {% if lede %}<p class="lede">{{ lede|safe }}</p>{% endif %}
       {{ body|safe }}
       {% if kind == 'use' and aside_items %}
-      <h2>Formats for {{ heading|lower }}</h2>
+      <h2 id="formats">Formats for {{ heading|lower }}</h2>
       {{ ingredient_rows(aside_items) }}
       {% endif %}
       {{ faq_list(faqs or []) }}
@@ -65,14 +67,14 @@
       {% if reviewed_note %}<p class="source-note">Last reviewed {{ reviewed }}. {{ reviewed_note }}</p>{% endif %}
     </article>
     {% if kind in ('article', 'use') %}
-    <aside class="aside" aria-label="Related">
-      {% if aside_items %}
-      <div class="panel">
-        <h2>{{ aside_heading|default('Formats') }}</h2>
-        <ul class="mini-list">{% for p in aside_items %}<li><a href="{{ p.href }}">{{ p.h1 }}</a></li>{% endfor %}</ul>
+    <aside class="aside" aria-label="On this page and requests">
+      {% if toc %}
+      <div class="panel toc-panel">
+        <h2>On this page</h2>
+        <nav class="toc" aria-label="On this page" data-toc>{{ toc_list(toc) }}</nav>
       </div>
       {% endif %}
-      <div class="panel cta">
+      <div class="panel cta{% if kind == 'use' %} cta-use{% endif %}">
         {% if kind == 'use' %}<h2>Try it in your recipe</h2>
         <p>CurrantC™ sends samples and wholesale pricing to businesses in the United States.</p>
         <a class="btn" href="#request">Request a sample</a>
@@ -81,15 +83,19 @@
         <a class="btn" href="/ingredients/">See the formats</a>
         <a class="btn ghost" href="/wholesale/">Request a sample</a>{% endif %}
       </div>
-      {% if related %}
-      <div class="panel">
-        <h2>Read next</h2>
-        <ul class="mini-list">{% for r in related %}<li><a href="{{ r.href }}">{{ r.name }}</a></li>{% endfor %}</ul>
-      </div>
-      {% endif %}
     </aside>
     {% endif %}
   </div>
+  {% if related or (aside_items and kind == 'article') %}
+  <section class="keep-reading" aria-labelledby="kr-h">
+    <h2 id="kr-h">Keep reading</h2>
+    {% if related %}<ul class="read-list">
+      {% for r in related %}<li><a href="{{ r.href }}"><span class="rl-ico">{{ r.icon_svg|safe }}</span><span class="rl-t">{{ r.name }}</span><span class="rl-d">{{ r.lede|striptags }}</span></a></li>
+      {% endfor %}
+    </ul>{% endif %}
+    {% if aside_items and kind == 'article' %}<p class="kr-formats">Formats mentioned here: {% for p in aside_items %}<a href="{{ p.href }}">{{ p.h1 }}</a>{% if not loop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
+  </section>
+  {% endif %}
 {% endif %}
 </div>
 {% endblock %}

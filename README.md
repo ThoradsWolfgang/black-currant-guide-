@@ -38,3 +38,17 @@ Every host other than blackcurrantguide.com gets `X-Robots-Tag: noindex`, so pre
 - No health, medical, organic or "x times" nutrition claims. Nutrient figures come from USDA FoodData Central, shown as values.
 - No prices, minimums or lead times. Name only Montezuma Winery and Current Cassis as customers. Never quote Greg Quinn.
 - Greg Quinn approves all copy and photos before the site is indexed or promoted.
+
+## Interactive pieces (v2)
+
+- Content markers rendered at build time: `[[calculator]]` (fruit calculator, brewing and frozen pages),
+  `[[state_map]]` (state rules map, also on the home page), `[[diagram:rust]]`, `[[diagram:ph]]`,
+  `[[nutrient_chart]]`, `[[nutrition_table]]`.
+- State rules live in `content/states.py`, each with a source link. Re-check every source before republishing.
+  The map shapes are `content/us_states.json` (us-atlas, simplified).
+- Myth or fact cards: `MYTHS` in `content/engage.py`.
+- Search: `build.py` writes `/search.json` (titles, headings, descriptions, body keywords). `⌘K`, `Ctrl K` or `/` opens it.
+- Articles with three or more sections get an "On this page" list and a reading time.
+- Fonts are self-hosted from `static/fonts` (Young Serif, Public Sans variable). No Google Fonts request.
+- Speculation rules prerender likely next pages; the tracker waits until a prerendered page is actually opened.
+- New tracker events: `map`, `myth`, `calc`, `search` (allowed in the `bcg-track` edge function).

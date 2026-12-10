@@ -114,9 +114,11 @@ def strig():
 <path d="{leaf_stalk}" class="stem thin"/>
 <path d="{leaf}" class="leaf-shape"/>
 <path d="{veins}" class="leaf-vein"/>
+<g class="sway">
 <path d="{stem}" class="stem"/>
 {"".join(pedicels)}
 {"".join(bodies)}
+</g>
 </svg>'''
 
 
@@ -176,3 +178,22 @@ def ph_strip():
 <ol class="ph-strip" aria-label="How Black Currant color shifts from acidic to alkaline">{sw}</ol>
 <figcaption>An illustration of how anthocyanin color shifts with pH. The pH values are typical, and real colors depend on concentration, sugar, heat and storage.</figcaption>
 </figure>'''
+
+
+# ------------------------------------------------------------------ map: state rules on currant plants
+def us_map(states_json, rules, status_label):
+    """Albers USA map with states coloured by rule status. Listed states are clickable buttons."""
+    paths = []
+    for st in states_json["states"]:
+        name = st["name"]
+        rule = rules.get(name)
+        status = rule[0] if rule else "none"
+        attrs = f'class="st st-{status}" data-state="{name}"'
+        if rule:
+            attrs += f' tabindex="0" role="button" aria-label="{name}: {status_label[status]}"'
+        paths.append(f'<path {attrs} d="{st["d"]}"><title>{name}</title></path>')
+    fx, fy = states_json["farm"]
+    pin = (f'<g class="farm-pin" aria-hidden="true"><circle cx="{fx}" cy="{fy}" r="7"/><circle cx="{fx}" cy="{fy}" r="2.6" class="dot"/>'
+           f'<text x="{fx - 12}" y="{fy + 26}">Walnut Grove Farm</text></g>')
+    return (f'<svg class="usmap" viewBox="0 0 975 610" role="group" aria-label="Map of US states with rules on currant plants">'
+            f'{"".join(paths)}{pin}</svg>')

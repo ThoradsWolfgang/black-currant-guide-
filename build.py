@@ -15,7 +15,8 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 import illustrations as ill
 import photos as ph
-from content.engage import FINDER
+from content.engage import FINDER, MYTHS
+from content.states import STATE_RULES, STATUS_LABEL
 from content.history import ARTICLES as HISTORY, TIMELINE
 from content.ingredients import INGREDIENTS, INGREDIENT_SALES
 from content.nutrition import BLACK_CURRANT_TABLE, FOODS, NUTRIENTS, NUTRIENT_NOTES, chart_data
@@ -73,6 +74,14 @@ for p in INGREDIENTS:
     assert len(p["title"]) <= 62, (p["slug"], len(p["title"]))
 
 
+def strip_tags(s):
+    return re.sub(r"\s+", " ", html.unescape(re.sub("<[^>]+>", " ", s))).strip()
+
+
+def safe_json(obj):
+    return json.dumps(obj, ensure_ascii=False).replace("</", "<\\/")
+
+
 # ---------------------------------------------------------------- server-rendered widgets
 def fmt(v, unit):
     s = f"{v:g}" if v < 10 else f"{v:,.0f}" if v >= 100 else f"{v:g}"
@@ -109,12 +118,80 @@ def nutrition_table():
             f'<tbody>{rows}</tbody></table></div><p class="table-note">Source: USDA FoodData Central, "Currants, european black, raw" (FDC 173963).</p>')
 
 
+US_STATES = json.loads((ROOT / "content" / "us_states.json").read_text())
+
+
+def state_map():
+    svg = ill.us_map(US_STATES, STATE_RULES, STATUS_LABEL)
+    data = {k: {"status": v[0], "label": STATUS_LABEL[v[0]], "text": v[1], "src": v[2], "url": v[3]} for k, v in STATE_RULES.items()}
+    chips = "".join(f'<button type="button" class="chip" data-pick-state="{k}" aria-pressed="false">{k}</button>' for k in sorted(STATE_RULES))
+    legend = (f'<li><span class="sw" style="background:var(--btn)"></span>{STATUS_LABEL["prohibited"]}</li>'
+              f'<li><span class="sw" style="background:var(--cond)"></span>{STATUS_LABEL["conditions"]}</li>'
+              f'<li><span class="sw" style="background:var(--none)"></span>{STATUS_LABEL["none"]}</li>')
+    return f'''<figure class="statemap" data-map>
+<div class="sm-map">{svg}</div>
+<div class="sm-side">
+<ul class="sm-legend">{legend}</ul>
+<div class="sm-card" aria-live="polite"><h3>Choose a state</h3><p>Tap a colored state on the map, or one of the names below, to see what its rules say and where they come from.</p></div>
+<div class="sm-list" role="group" aria-label="States with listed rules">{chips}</div>
+</div>
+<figcaption>Rules on growing and moving currant plants, summarized from each state's own published rules and reviewed {REVIEWED}. States in grey aren't covered here, which doesn't mean planting is allowed: check with your state's department of agriculture.</figcaption>
+<script type="application/json" id="map-data">{safe_json(data)}</script>
+</figure>'''
+
+
+def calculator():
+    return '''<figure class="calc" data-calc>
+<h3>Fruit calculator</h3>
+<p>How much frozen Black Currant to start with for your batch.</p>
+<div class="calc-grid">
+<div><label for="calc-size">Batch size</label><input id="calc-size" type="number" inputmode="decimal" min="0.5" step="0.5" value="10"></div>
+<div><label for="calc-unit">Unit</label><select id="calc-unit"><option value="bbl" selected>US barrels (bbl)</option><option value="gal">US gallons</option><option value="hl">Hectoliters</option><option value="l">Liters</option></select></div>
+<fieldset><legend>How much fruit character?</legend><div class="seg">
+<label><input type="radio" name="calc-level" value="subtle"><span>Subtle</span></label>
+<label><input type="radio" name="calc-level" value="balanced" checked><span>Balanced</span></label>
+<label><input type="radio" name="calc-level" value="bold"><span>Bold</span></label>
+</div></fieldset>
+</div>
+<output class="calc-out" for="calc-size calc-unit" aria-live="polite"><b class="calc-lb">155 to 310 lb</b><span class="calc-detail">70 to 141 kg of frozen Black Currants. The top of the range is about 7 × 50 lb cases.</span></output>
+<p class="calc-note">Ranges per US gallon: subtle 0.25–0.5 lb, balanced 0.5–1 lb, bold 1–2 lb, drawn from the Homebrewers Association's fruit chart and <i>Brew Your Own</i>. Black Currant is intense, so start at the low end and taste. For concentrate, run a bench trial instead.</p>
+<a class="btn" href="#request" data-calc-cta>Request a sample for this batch</a>
+</figure>'''
+
+
 WIDGETS = {
+    "[[calculator]]": calculator,
+    "[[state_map]]": state_map,
     "[[diagram:rust]]": ill.rust_cycle,
     "[[diagram:ph]]": ill.ph_strip,
     "[[nutrient_chart]]": nutrient_chart,
     "[[nutrition_table]]": nutrition_table,
 }
+
+
+def slugify(t):
+    return re.sub(r"[^a-z0-9]+", "-", html.unescape(strip_tags(t)).lower()).strip("-")[:60]
+
+
+def with_toc(body, min_items=3, extra=()):
+    """Give every h2 an id and return (body, toc) where toc lists (id, text) when there are enough headings."""
+    toc, seen = [], set()
+    def rep(m):
+        text = m.group(1)
+        hid = slugify(text) or "section"
+        while hid in seen:
+            hid += "-2"
+        seen.add(hid)
+        toc.append((hid, strip_tags(text)))
+        return f'<h2 id="{hid}">{text}</h2>'
+    body = re.sub(r"<h2>(.*?)</h2>", rep, body)
+    toc += list(extra)
+    return body, (toc if len(toc) >= min_items else [])
+
+
+def read_minutes(*parts):
+    words = sum(len(strip_tags(p).split()) for p in parts)
+    return max(2, round(words / 230))
 
 
 def render_body(s):
@@ -133,10 +210,6 @@ VERSION = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%d%H%M")
 COMMON = dict(site_name=SITE, version=VERSION, year=2026, reviewed=REVIEWED, history=HISTORY, science=SCIENCE,
               uses=USES, ingredients=INGREDIENTS, all_ingredients=INGREDIENTS)
 pages = []
-
-
-def strip_tags(s):
-    return re.sub(r"\s+", " ", html.unescape(re.sub("<[^>]+>", " ", s))).strip()
 
 
 def ld(obj):
@@ -167,10 +240,6 @@ def write(path, template, priority=0.6, **ctx):
         pages.append((path, priority))
 
 
-def safe_json(obj):
-    return json.dumps(obj, ensure_ascii=False).replace("</", "<\\/")
-
-
 def og(photo_key):
     return ph.url(photo_key, 1200, 630)
 
@@ -190,12 +259,29 @@ for fid, q, business, slug, why in FINDER:
     finder.append({"id": fid, "q": q, "business": business, "slug": slug, "h1": p["h1"], "why": why,
                    "href": p["href"], "photo": ph.img(p["photo"], (4, 3), "(max-width: 800px) 100vw, 420px", alt="")})
 
+myths = [{"claim": c, "verdict": v, "why": w, "href": h, "label": l} for c, v, w, h, l in MYTHS]
+search_index = []
+
+
+STOP = set("about after also and are because been before being but can could does each even every from have here into its just like many more most much only other over same should some such than that their them then there these they this those through very what when where which while will with would your you".split())
+
+
+def index_page(url, title, section, description, body=""):
+    heads = [strip_tags(h) for h in re.findall(r"<h2[^>]*>(.*?)</h2>", body)]
+    seen, words = set(), []
+    for w in re.findall(r"[a-z][a-z'-]{3,}", strip_tags(re.sub(r"<script.*?</script>", " ", body, flags=re.S)).lower()):
+        w = w.strip("'-")
+        if w not in STOP and w not in seen:
+            seen.add(w); words.append(w)
+    search_index.append({"u": url, "t": title, "s": section, "d": strip_tags(description), "h": heads, "k": " ".join(words)})
+
+
 write("/", "home.html", 1.0, section="home",
       page_title="Black Currant Guide: history, science and uses of the Black Currant",
       description="Why Black Currants were banned in the US, what's in them, and how brewers, distillers, bakers and cooks use Black Currant concentrate, frozen and dried fruit.",
       og_image=og("berries_table"),
       strig=ill.strig(), timeline=TIMELINE, nutrient_chart=nutrient_chart(), rust=ill.rust_cycle(),
-      finder=finder, finder_json=safe_json({f["id"]: f for f in finder}),
+      finder=finder, finder_json=safe_json({f["id"]: f for f in finder}), myths=myths, state_map=state_map(),
       jsonld=[ld(ORG), ld(website_ld)])
 
 # History
@@ -224,8 +310,11 @@ for group, sect, label in ((HISTORY, "history", "History"), (SCIENCE, "science",
                    "mainEntityOfPage": BASE + a["href"], "inLanguage": "en", "image": og(a["photo"]),
                    "citation": [u for _, u in a["sources"]]}
         related = [x for x in group if x is not a][:3]
+        body, toc = with_toc(render_body(a["body"]), extra=[("faq-h", "Common questions")] if a["faqs"] else [])
+        index_page(a["href"], a["name"], label, a["description"], body)
         write(a["href"], "page.html", 0.8, section=sect, kind="article", og_type="article",
-              heading=a["name"], tagline=a["lede"], body=render_body(a["body"]), faqs=a["faqs"], sources=a["sources"],
+              heading=a["name"], tagline=a["lede"], body=body, toc=toc, faqs=a["faqs"], sources=a["sources"],
+              read_minutes=read_minutes(a["body"], *[q + x for q, x in a["faqs"]]), show_progress=True,
               hero_photo=a["photo_hero"], crumbs=crumbs[:-1] + [(a["name"], None)], related=related,
               aside_items=[ing_by_slug[s] for s in a.get("ingredients", [])], aside_heading="Formats",
               reviewed_note="Photos are licensed stock from Unsplash.",
@@ -243,8 +332,12 @@ write("/uses/", "page.html", 0.9, section="uses", kind="index", index_style="gri
 for u in USES:
     crumbs = [("Home", "/"), ("Uses", "/uses/"), (u["name"], u["href"])]
     blocks = [ld(breadcrumb(crumbs)), ld(faq_ld(u["faqs"]))]
+    body, toc = with_toc(render_body(u["body"]), extra=[("formats", "Formats"), ("faq-h", "Common questions"), ("request", "Request a sample")])
+    index_page(u["href"], u["name"], "Uses", u["description"], body)
     write(u["href"], "page.html", 0.8, section="uses", kind="use",
-          heading=u["name"], tagline=u["lede"], body=render_body(u["body"]), faqs=u["faqs"], sources=u["sources"],
+          heading=u["name"], tagline=u["lede"], body=body, toc=toc, faqs=u["faqs"], sources=u["sources"],
+          read_minutes=read_minutes(u["body"], *[q + x for q, x in u["faqs"]]), show_progress=True,
+          sticky_cta=f"Black Currants for {u['name'].lower()}", vt_name=f"hero-{u['slug']}",
           hero_photo=u["photo_hero"], crumbs=crumbs[:-1] + [(u["name"], None)],
           aside_items=[ing_by_slug[s] for s in u["ingredients"]], aside_heading=f"Formats for {u['name'].lower()}",
           show_form=True, reviewed_note="Photos are licensed stock from Unsplash.",
@@ -263,10 +356,20 @@ for p in INGREDIENTS:
                "publisher": {"@id": ORG["@id"]}, "isPartOf": {"@id": BASE + "/#site"},
                "about": {"@type": "Product", "name": p["name"], "brand": {"@type": "Brand", "name": "CurrantC"},
                          "manufacturer": {"@id": ORG["@id"]}, "url": p["shop"]}}
+    index_page(p["href"], p["h1"], "Ingredients", p["description"], p["body"])
     write(p["href"], "ingredient.html", 0.8, section="ingredients", p=p, body=render_body(p["body"]),
+          sticky_cta=p["h1"],
           page_uses=[use_by_slug[s] for s in p["uses"]],
           page_title=full_title(p["title"]), description=p["description"], og_image=og(p["photo"]),
           jsonld=[ld(page_ld), ld(breadcrumb(crumbs)), ld(faq_ld(p["faqs"]))])
+
+for url, t, d in (("/history/", "History", "How a disease of pine trees took the Black Currant off American farms, and how it came back."),
+                 ("/science/", "Science", "Nutrition, color, flavor, seed oil and comparisons with other fruit."),
+                 ("/uses/", "Uses", "How brewers, distillers, bakers, cafés, bars and chefs work with Black Currants."),
+                 ("/ingredients/", "Ingredient formats", "Concentrate, frozen, dried, preserves and nectar for businesses."),
+                 ("/wholesale/", "Samples and wholesale", "Request a sample, wholesale pricing or a spec sheet."),
+                 ("/about/", "About this guide", "Who publishes the Black Currant Guide and how it is written.")):
+    index_page(url, t, "Guide", d)
 
 # About, wholesale, privacy, 404
 ABOUT = (ROOT / "content" / "about.html").read_text(encoding="utf-8")
@@ -274,8 +377,8 @@ write("/about/", "page.html", 0.5, section="about", kind="about", heading="About
       tagline="Who publishes this guide, and how it is written.", body=ABOUT,
       hero_photo=ph.img("farm_aerial", (16, 7), "100vw", eager=True, widths=HERO_WIDTHS),
       crumbs=[("Home", "/"), ("About", None)],
-      page_title=full_title("About the Black Currant Guide and CurrantC"),
-      description="The Black Currant Guide is published by CurrantC, founded in 2004 by Greg Quinn at Walnut Grove Farm in Staatsburg, New York.",
+      page_title=full_title("About the Black Currant Guide and CurrantC™"),
+      description="The Black Currant Guide is published by CurrantC™, founded in 2004 by Greg Quinn at Walnut Grove Farm in Staatsburg, New York.",
       og_image=og("farm_aerial"), jsonld=[ld(ORG), ld(breadcrumb([("Home", "/"), ("About", "/about/")]))])
 
 write("/wholesale/", "page.html", 0.7, section="wholesale", kind="wholesale", heading="Samples and wholesale",
@@ -334,5 +437,11 @@ llms += ["", "## Uses"] + [f"- [{u['name']}]({BASE}{u['href']}): {u['short']}" f
 llms += ["", "## Ingredient formats"] + [f"- [{p['h1']}]({BASE}{p['href']}): {p['tagline']}" for p in INGREDIENTS]
 llms += ["", "## Contact", f"- [Samples and wholesale]({BASE}/wholesale/)", "- Retail: https://www.currantc.com", ""]
 (OUT / "llms.txt").write_text("\n".join(llms), encoding="utf-8")
+(OUT / "search.json").write_text(json.dumps(search_index, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+(OUT / "site.webmanifest").write_text(json.dumps({
+    "name": SITE, "short_name": "Black Currants", "start_url": "/", "display": "browser",
+    "background_color": "#F6F4F7", "theme_color": "#2B1830",
+    "icons": [{"src": "/static/favicon.svg", "sizes": "any", "type": "image/svg+xml"},
+              {"src": "/static/icon-512.png", "sizes": "512x512", "type": "image/png"}]}, indent=2), encoding="utf-8")
 
 print(f"Built {len(pages)} pages into {OUT} for {BASE}")

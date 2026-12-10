@@ -87,3 +87,8 @@
   {% endfor %}
 </ul>
 {%- endmacro %}
+
+
+{% macro toc_list(toc) -%}
+<ol>{% for id, text in toc %}<li><a href="#{{ id }}">{{ text }}</a></li>{% endfor %}</ol>
+{%- endmacro %}

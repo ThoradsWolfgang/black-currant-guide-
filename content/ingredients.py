@@ -80,6 +80,7 @@ INGREDIENTS = [
 <li><b>Baking</b>: muffins, scones, clafoutis and pies, folded in frozen.</li>
 <li><b>Purées and sorbets</b>, strained to remove the seeds.</li>
 </ul>
+[[calculator]]
 """,
         "faqs": [
             ("What does IQF mean?",
@@ -156,7 +157,7 @@ INGREDIENTS = [
         "faqs": [
             ("Are dried Black Currants the same as Zante currants?",
              "No. Zante currants are dried grapes. Dried Black Currants are the dried berries of the Black Currant shrub."),
-            ("Are CurrantC's dried Black Currants sweetened?",
+            ("Are CurrantC™'s dried Black Currants sweetened?",
              "Yes, with grape juice rather than white sugar."),
         ],
     },

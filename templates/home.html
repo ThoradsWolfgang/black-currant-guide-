@@ -15,28 +15,19 @@
   </div>
 </section>
 
-<section class="band-ink timeline-band" aria-labelledby="tl-h">
-  <div class="wrap">
-    <div class="tl-head">
+<section class="band-ink tl-story" aria-labelledby="tl-h" data-tl>
+  <div class="wrap tl-grid">
+    <div class="tl-sticky">
       <h2 id="tl-h">From jelly jar to forbidden fruit, and back</h2>
-      <p>A disease of pine trees cost the Black Currant its place in America. Here is how it happened and how it came back.</p>
+      <p>A disease of pine trees cost the Black Currant its place in America. Scroll through the century it took to come back.</p>
+      <p class="tl-now" aria-hidden="true"><span data-tl-year>{{ timeline[0][0] }}</span></p>
+      <div class="tl-meter" aria-hidden="true"><span></span></div>
       <a class="more" href="/history/the-black-currant-ban/">The full story of the ban</a>
     </div>
-    <ol class="tl">
-      {% for year, text in timeline %}<li><b>{{ year }}</b><span>{{ text }}</span></li>
+    <ol class="tl-steps">
+      {% for year, text in timeline %}<li data-year="{{ year }}"><b>{{ year }}</b><span>{{ text }}</span></li>
       {% endfor %}
     </ol>
-  </div>
-</section>
-
-<section class="section" id="nutrients" aria-labelledby="nut-h">
-  <div class="wrap nut-layout">
-    <div class="nut-copy">
-      <h2 id="nut-h">What's in a Black Currant</h2>
-      <p>Per 100 grams of raw fruit, compared with fruit you know. Choose a nutrient to compare. Figures are from USDA FoodData Central.</p>
-      <p><a href="/science/black-currant-nutrition/">Full nutrition facts</a></p>
-    </div>
-    {{ nutrient_chart|safe }}
   </div>
 </section>
 
@@ -66,14 +57,62 @@
   </div>
 </section>
 
-<section class="section" aria-labelledby="uses-h">
+<section class="section" id="map" aria-labelledby="map-h">
+  <div class="wrap">
+    <div class="section-head split">
+      <div><h2 id="map-h">Still restricted in some states</h2><p>The federal ban ended in 1966, but several states still ban or limit Black Currant plants. Choose a highlighted state to see its rule.</p></div>
+      <a class="more" href="/history/where-black-currants-are-restricted/">State rules in detail</a>
+    </div>
+    {{ state_map|safe }}
+  </div>
+</section>
+
+<section class="section band-bloom" id="nutrients" aria-labelledby="nut-h">
+  <div class="wrap nut-layout">
+    <div class="nut-copy">
+      <h2 id="nut-h">What's in a Black Currant</h2>
+      <p>Per 100 grams of raw fruit, compared with fruit you know. Choose a nutrient to compare. Figures are from USDA FoodData Central.</p>
+      <p><a href="/science/black-currant-nutrition/">Full nutrition facts</a></p>
+    </div>
+    {{ nutrient_chart|safe }}
+  </div>
+</section>
+
+<section class="section" id="myths" aria-labelledby="myth-h">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="myth-h">Myth or fact?</h2>
+      <p>Six things people believe about Black Currants. Make your call, then flip the card.</p>
+    </div>
+    <ul class="myths" data-myths>
+      {% for m in myths %}<li>
+        <div class="myth">
+          <button class="m-front" type="button" aria-label="{{ m.claim }} Reveal: myth or fact">
+            <span class="m-q">{{ m.claim }}</span>
+            <span class="m-hint">Myth or fact? Flip to find out.</span>
+          </button>
+          <div class="m-back" tabindex="-1">
+            <span class="verdict v-{{ m.verdict|lower }}">{{ m.verdict }}.</span>
+            <p>{{ m.why }}</p>
+            <a href="{{ m.href }}">{{ m.label }}</a>
+            <button class="m-again" type="button">Flip back</button>
+          </div>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    <p class="myth-score" aria-live="polite" data-myth-score></p>
+  </div>
+</section>
+
+<section class="section band-bloom" aria-labelledby="uses-h">
   <div class="wrap">
     <div class="section-head split">
       <h2 id="uses-h">How it's used</h2>
       <a class="more" href="/uses/">All uses</a>
     </div>
     <ul class="use-grid">
-      {% for u in uses %}<li class="{{ 'wide' if loop.index <= 2 else '' }}"><a href="{{ u.href }}"><span class="ug-img">{{ u.photo_card|safe }}</span><span class="ug-body"><span class="ug-t">{{ u.name }}</span><span class="ug-d">{{ u.short }}</span></span></a></li>
+      {% for u in uses %}<li class="{{ 'wide' if loop.index <= 2 else 'sm' if loop.index >= 6 else '' }}"><a href="{{ u.href }}"><span class="ug-img" style="view-transition-name: hero-{{ u.slug }}">{{ u.photo_card|safe }}</span><span class="ug-body"><span class="ug-t">{{ u.name }}</span><span class="ug-d">{{ u.short }}</span></span></a></li>
       {% endfor %}
     </ul>
   </div>
