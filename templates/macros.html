@@ -1,0 +1,89 @@
+{% macro request_form(ingredient=None, ingredients=None, heading="Request a sample or wholesale pricing", intro=None) -%}
+<section class="request" id="request" aria-labelledby="request-h">
+  <h2 id="request-h">{{ heading }}</h2>
+  <p>{% if intro %}{{ intro }}{% elif ingredient %}Want to try {{ ingredient.h1 }} in your products? Tell us what you're making and CurrantC™ will reply by email with a sample, pricing or an answer.{% else %}Tell us what you're making. CurrantC™ will reply by email with a sample, wholesale pricing or an answer to your question.{% endif %} Wholesale orders ship within the United States.</p>
+  <form id="request-form" novalidate>
+    <fieldset class="full">
+      <legend>What would you like?</legend>
+      <div class="choices">
+        <label><input type="radio" name="request_type" value="sample" checked><span>A sample</span></label>
+        <label><input type="radio" name="request_type" value="quote"><span>Wholesale pricing</span></label>
+        <label><input type="radio" name="request_type" value="spec_sheet"><span>Product details</span></label>
+        <label><input type="radio" name="request_type" value="technical_question"><span>An answer to a question</span></label>
+      </div>
+    </fieldset>
+    <div class="form-grid">
+      {% if ingredient %}
+      <input type="hidden" name="product_slug" value="{{ ingredient.slug }}">
+      <input type="hidden" name="product_name" value="{{ ingredient.name }}">
+      {% else %}
+      <div>
+        <label for="f-product">Ingredient <span class="opt">(optional)</span></label>
+        <select id="f-product" name="product_slug">
+          <option value="">Not sure yet, or several</option>
+          {% for p in ingredients %}<option value="{{ p.slug }}" data-name="{{ p.name }}">{{ p.h1 }}</option>
+          {% endfor %}
+        </select>
+        <input type="hidden" name="product_name" value="">
+      </div>
+      {% endif %}
+      <div>
+        <label for="f-business">Type of business</label>
+        <select id="f-business" name="business_type">
+          <option value="">Choose one</option>
+          <option value="brewery">Brewery</option>
+          <option value="distillery">Distillery</option>
+          <option value="cidery_meadery">Cidery or meadery</option>
+          <option value="winery">Winery</option>
+          <option value="bakery">Bakery or pastry</option>
+          <option value="cafe">Café or juice bar</option>
+          <option value="ice_cream">Ice cream or gelato</option>
+          <option value="bar">Bar or cocktail program</option>
+          <option value="restaurant">Restaurant</option>
+          <option value="food_maker">Food or drink maker</option>
+          <option value="retail">Shop or retailer</option>
+          <option value="other">Something else</option>
+        </select>
+      </div>
+      <div><label for="f-first">First name</label><input id="f-first" type="text" name="first_name" autocomplete="given-name" required><div class="field-err" id="err-first_name"></div></div>
+      <div><label for="f-last">Last name <span class="opt">(optional)</span></label><input id="f-last" type="text" name="last_name" autocomplete="family-name"></div>
+      <div><label for="f-email">Work email</label><input id="f-email" type="email" name="email" autocomplete="email" required><div class="field-err" id="err-email"></div></div>
+      <div><label for="f-company">Business name</label><input id="f-company" type="text" name="company" autocomplete="organization" required><div class="field-err" id="err-company"></div></div>
+      <div><label for="f-site">Website <span class="opt">(optional)</span></label><input id="f-site" type="url" name="company_website" placeholder="yourbrewery.com" autocomplete="url"></div>
+      <div><label for="f-state">State</label><input id="f-state" type="text" name="country" autocomplete="address-level1" placeholder="e.g. New York"></div>
+      <div class="full"><label for="f-app">What are you making? <span class="opt">(optional)</span></label><input id="f-app" type="text" name="application" placeholder="e.g. a Black Currant gose, a house syrup, scones"></div>
+      <div class="full"><label for="f-msg">Anything else <span class="opt">(optional)</span></label><textarea id="f-msg" name="message" rows="4"></textarea></div>
+      <div class="hp" aria-hidden="true"><label for="f-hp">Leave this empty</label><input id="f-hp" type="text" name="website_url" tabindex="-1" autocomplete="off"></div>
+    </div>
+    <p class="consent">CurrantC™ uses these details only to answer you. See the <a href="/privacy/">privacy notice</a>.</p>
+    <button class="btn" type="submit">Send request</button>
+    <div class="form-status" role="status" aria-live="polite"></div>
+  </form>
+</section>
+{%- endmacro %}
+
+{% macro faq_list(faqs, heading="Common questions") -%}
+{% if faqs %}
+<section class="faq" aria-labelledby="faq-h">
+  <h2 id="faq-h">{{ heading }}</h2>
+  {% for q, a in faqs %}<details{% if loop.first %} open{% endif %}><summary>{{ q }}</summary><p>{{ a }}</p></details>
+  {% endfor %}
+</section>
+{% endif %}
+{%- endmacro %}
+
+{% macro source_list(sources) -%}
+{% if sources %}
+<section class="sources" aria-labelledby="src-h">
+  <h2 id="src-h">Sources</h2>
+  <ol>{% for label, url in sources %}<li><a href="{{ url }}" rel="noopener">{{ label }}</a></li>{% endfor %}</ol>
+</section>
+{% endif %}
+{%- endmacro %}
+
+{% macro ingredient_rows(items) -%}
+<ul class="ing-rows">
+  {% for p in items %}<li><a href="{{ p.href }}"><span class="ir-ico">{{ p.icon_svg|safe }}</span><span class="ir-t">{{ p.h1 }}</span><span class="ir-d">{{ p.tagline }}</span></a></li>
+  {% endfor %}
+</ul>
+{%- endmacro %}

@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-copy">
+      <h1>The berry America banned for nearly a century</h1>
+      <p class="intro">A guide to the Black Currant: why it disappeared from American farms, what is in it, and how brewers, distillers, bakers and cooks are using it now.</p>
+      <div class="ctas">
+        <a class="btn" href="#finder">Find the right format</a>
+        <a class="btn ghost" href="/history/the-black-currant-ban/">Read the history</a>
+      </div>
+      <p class="publisher">Published by CurrantC™, from New York's first commercial currant farm.</p>
+    </div>
+    <div class="hero-art">{{ strig|safe }}</div>
+  </div>
+</section>
+
+<section class="band-ink timeline-band" aria-labelledby="tl-h">
+  <div class="wrap">
+    <div class="tl-head">
+      <h2 id="tl-h">From jelly jar to forbidden fruit, and back</h2>
+      <p>A disease of pine trees cost the Black Currant its place in America. Here is how it happened and how it came back.</p>
+      <a class="more" href="/history/the-black-currant-ban/">The full story of the ban</a>
+    </div>
+    <ol class="tl">
+      {% for year, text in timeline %}<li><b>{{ year }}</b><span>{{ text }}</span></li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+
+<section class="section" id="nutrients" aria-labelledby="nut-h">
+  <div class="wrap nut-layout">
+    <div class="nut-copy">
+      <h2 id="nut-h">What's in a Black Currant</h2>
+      <p>Per 100 grams of raw fruit, compared with fruit you know. Choose a nutrient to compare. Figures are from USDA FoodData Central.</p>
+      <p><a href="/science/black-currant-nutrition/">Full nutrition facts</a></p>
+    </div>
+    {{ nutrient_chart|safe }}
+  </div>
+</section>
+
+<section class="section band-bloom finder-section" id="finder" aria-labelledby="finder-h">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="finder-h">What are you making?</h2>
+      <p>Pick the closest match. We'll suggest a Black Currant format and explain why it suits the job.</p>
+    </div>
+    <div class="finder" data-finder>
+      <div class="finder-chips" role="group" aria-label="What you're making">
+        {% for f in finder %}<button type="button" data-pick="{{ f.id }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ f.q }}</button>
+        {% endfor %}
+      </div>
+      {% set f = finder[0] %}
+      <div class="finder-answer" aria-live="polite">
+        <div class="fa-photo">{{ f.photo|safe }}</div>
+        <div class="fa-body">
+          <p class="fa-label">Try this</p>
+          <h3 class="fa-title">{{ f.h1 }}</h3>
+          <p class="fa-why">{{ f.why }}</p>
+          <div class="fa-ctas"><a class="btn" href="{{ f.href }}">How to use it</a><a class="btn ghost" href="/wholesale/?product={{ f.slug }}&amp;business={{ f.business }}">Request a sample</a></div>
+        </div>
+      </div>
+      <script type="application/json" id="finder-data">{{ finder_json|safe }}</script>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="uses-h">
+  <div class="wrap">
+    <div class="section-head split">
+      <h2 id="uses-h">How it's used</h2>
+      <a class="more" href="/uses/">All uses</a>
+    </div>
+    <ul class="use-grid">
+      {% for u in uses %}<li class="{{ 'wide' if loop.index <= 2 else '' }}"><a href="{{ u.href }}"><span class="ug-img">{{ u.photo_card|safe }}</span><span class="ug-body"><span class="ug-t">{{ u.name }}</span><span class="ug-d">{{ u.short }}</span></span></a></li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+
+<section class="section band-leaf" aria-labelledby="rust-h">
+  <div class="wrap rust-feature">
+    <div class="copy">
+      <h2 id="rust-h">How a pine tree got a berry banned</h2>
+      <p>White pine blister rust can't spread from one pine to another. It has to pass through a currant or gooseberry leaf first. In the early 1900s that made currants the target of a federal eradication campaign that lasted five decades.</p>
+      <p><a href="/history/white-pine-blister-rust/">The rust and the resistant varieties</a></p>
+    </div>
+    {{ rust|safe }}
+  </div>
+</section>
+
+<section class="section" aria-labelledby="sci-h">
+  <div class="wrap">
+    <div class="section-head split">
+      <h2 id="sci-h">The science</h2>
+      <a class="more" href="/science/">All science</a>
+    </div>
+    <ul class="read-list">
+      {% for a in science %}<li><a href="{{ a.href }}"><span class="rl-ico">{{ a.icon_svg|safe }}</span><span class="rl-t">{{ a.name }}</span><span class="rl-d">{{ a.lede|striptags }}</span></a></li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+
+<section class="section band-ink wholesale-band" aria-labelledby="wh-h">
+  <div class="wrap wb-grid">
+    <div>
+      <h2 id="wh-h">Black Currants for your menu</h2>
+      <p>CurrantC™ sells Black Currant concentrate, frozen and dried Black Currants, preserves and nectar to breweries, distilleries, cideries, wineries, bakeries, cafés and restaurants, and ships within the United States.</p>
+      <div class="ctas"><a class="btn light" href="/wholesale/">Request a sample or pricing</a><a class="btn ghost-light" href="/ingredients/">See the formats</a></div>
+    </div>
+    <ul class="wb-list">
+      {% for p in ingredients %}<li><a href="{{ p.href }}"><span class="wb-ico">{{ p.icon_svg|safe }}</span><span><b>{{ p.h1 }}</b><span>{{ p.tagline }}</span></span></a></li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endblock %}

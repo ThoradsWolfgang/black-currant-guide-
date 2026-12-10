@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "macros.html" import request_form, faq_list %}
+{% block main %}
+<header class="page-hero has-photo">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/ingredients/">Ingredients</a></li><li aria-current="page">{{ p.h1 }}</li></ol></nav>
+    <div class="ih-copy">
+      <h1>{{ p.h1 }}</h1>
+      <p class="tagline">{{ p.tagline }}</p>
+      <p class="badge"><span class="badge-ico">{{ p.icon_svg|safe }}</span>CurrantC™ product: <b>{{ p.name }}</b></p>
+    </div>
+    <div class="hero-photo">{{ p.photo_hero|safe }}</div>
+  </div>
+</header>
+<div class="wrap">
+  <div class="layout">
+    <article class="prose">
+      <p class="lede">{{ p.lede }}</p>
+      {{ body|safe }}
+      {% if page_uses %}
+      <h2>Where it's used</h2>
+      <ul class="mini-uses">{% for u in page_uses %}<li><a href="{{ u.href }}"><span class="mu-img">{{ u.photo_thumb|safe }}</span><span><b>{{ u.name }}</b><span>{{ u.short }}</span></span></a></li>{% endfor %}</ul>
+      {% endif %}
+      {{ faq_list(p.faqs) }}
+      {{ request_form(ingredient=p) }}
+      <p class="source-note">This page explains what {{ p.h1 }} is and how it is used. For retail orders and current pack details, see <a href="{{ p.shop }}">{{ p.name }} on currantc.com</a>. Last reviewed {{ reviewed }}. Photo: Unsplash, showing the fruit or its use rather than CurrantC™'s product.</p>
+    </article>
+    <aside class="aside" aria-label="At a glance">
+      <div class="panel">
+        <h2>At a glance</h2>
+        <dl>{% for k, v in p.facts %}<dt>{{ k }}</dt><dd>{{ v }}</dd>{% endfor %}</dl>
+      </div>
+      <div class="panel cta">
+        <h2>Samples and pricing</h2>
+        <p>Wholesale pricing comes from CurrantC™ directly. Ask for a sample or a quote below.</p>
+        <a class="btn" href="#request">Request a sample</a>
+        <a class="btn ghost" href="{{ p.shop }}">Buy on currantc.com</a>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}
